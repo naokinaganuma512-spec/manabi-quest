@@ -773,6 +773,16 @@
       </div>
       <textarea id="saveCodeBox" rows="2" placeholder="ここにひきつぎコードが表示されます／復元したいコードを貼り付けてください"></textarea>
     </div>
+
+    <div class="panel" style="border-color:rgba(255,89,94,0.45);background:rgba(34,41,74,0.65);margin-top:24px;">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+        <div>
+          <div style="font-weight:900;font-size:0.9rem;color:#FCA5A5;">⚠️ データリセット（こまった時・先生用）</div>
+          <div style="font-size:0.78rem;color:var(--muted);">レベルや図鑑をぜんぶ消して Lv.1 からやり直します（先生のパスコードが必要です）</div>
+        </div>
+        <button onclick="resetAllData()" style="background:#451A2B;border-color:var(--red);color:#FCA5A5;font-size:0.82rem;">🗑️ データをリセット</button>
+      </div>
+    </div>
   </section>
 
   <!-- BATTLE SCREEN -->
@@ -2091,6 +2101,24 @@ function importSaveCode() {
   } catch (e) {
     showToast('❌ コードが正しくありません');
   }
+}
+
+function resetAllData() {
+  if (!confirm('これまでのレベル・ゴールド・図鑑・クリアきろくが ぜんぶ消えて Lv.1 にもどります。\n本当にリセットしますか？')) return;
+  const pass = prompt('うっかり消えないようにロックされています。\nリセットするには 先生のパスコード（4けた）を入力してください：');
+  if (pass === null) return;
+  if (pass.trim() !== '3333') {
+    playFail();
+    showToast('❌ パスコードがちがいます（リセットを中止しました）');
+    return;
+  }
+  localStorage.removeItem(SAVE_KEY);
+  user = defaultData();
+  selectedTowerArea = null;
+  saveData();
+  playTone(440, 0.12);
+  showScreen('homeScreen');
+  showToast('🧹 データをリセットして Lv.1 にもどしたよ！');
 }
 
 // ===== License Card PNG (for LoiLoNote Competition) =====
