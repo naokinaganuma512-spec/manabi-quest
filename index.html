@@ -665,10 +665,10 @@
       <div class="dungeon-card">
         <div>
           <div class="dungeon-title">
-            <span>🗼 計算の塔（全10階）</span>
-            <span class="mini-badge" style="color:var(--green);" id="homeTowerProg">0 / 10F</span>
+            <span>🗼 計算の塔（全30階）</span>
+            <span class="mini-badge" style="color:var(--green);" id="homeTowerProg">0 / 30F</span>
           </div>
-          <p class="dungeon-desc">たし算・九九・筆算・わり算・あまり・虫食い算まで！前の階をクリアしないと上へ進めない本格ステージ制。</p>
+          <p class="dungeon-desc">たし算・九九・筆算・わり算・あまり・2けた×2けた・単位・虫食い算・魔王城まで！全30階の本格ステージ制。</p>
         </div>
         <button class="btn-red" onclick="showScreen('towerScreen')">⚔️ 計算の塔へいどむ</button>
       </div>
@@ -715,9 +715,10 @@
   <section id="towerScreen" class="screen">
     <div class="panel">
       <h2>
-        <span>🗼 計算の塔（全10階・ボス検定つき）</span>
+        <span>🗼 計算の塔（全30階・5階ごとにボス検定）</span>
         <span style="font-size:0.84rem;color:var(--muted);">前の階をクリアすると解放！</span>
       </h2>
+      <div id="towerAreaTabs" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;"></div>
       <div class="stage-grid" id="towerGrid"></div>
     </div>
   </section>
@@ -908,28 +909,79 @@ const DAN_LIST = [
   { name: '10級', minClears: 0, title: 'みならい冒険者' },
   { name: '9級', minClears: 1, title: 'かけだし勇者' },
   { name: '8級', minClears: 2, title: '計算チャレンジャー' },
-  { name: '7級', minClears: 3, title: 'ひかりの剣士' },
-  { name: '6級', minClears: 4, title: 'ちえの魔法使い' },
-  { name: '5級', minClears: 6, title: 'まなびの騎士' },
-  { name: '4級', minClears: 8, title: 'スピードマスター' },
-  { name: '3級', minClears: 10, title: '塔の攻略者' },
-  { name: '2級', minClears: 12, title: 'エリート賢者' },
-  { name: '1級', minClears: 14, title: 'グランドマスター' },
-  { name: '初段', minClears: 15, title: 'まなびの達人' },
-  { name: '免許皆伝・伝説の賢者', minClears: 16, title: '👑 伝説のまなび王' }
+  { name: '7級', minClears: 4, title: 'ひかりの剣士' },
+  { name: '6級', minClears: 6, title: 'ちえの魔法使い' },
+  { name: '5級', minClears: 8, title: 'まなびの騎士' },
+  { name: '4級', minClears: 10, title: 'スピードマスター' },
+  { name: '3級', minClears: 12, title: '塔の攻略者' },
+  { name: '2級', minClears: 14, title: 'エリート賢者' },
+  { name: '1級', minClears: 16, title: 'グランドマスター' },
+  { name: '初段', minClears: 18, title: 'まなびの達人' },
+  { name: '二段', minClears: 20, title: '計算の鉄人' },
+  { name: '三段', minClears: 22, title: '筆算ナイト' },
+  { name: '四段', minClears: 24, title: 'ひらめき賢者' },
+  { name: '五段', minClears: 26, title: '白銀の勇者' },
+  { name: '六段', minClears: 28, title: '黄金のマスター' },
+  { name: '七段', minClears: 30, title: '魔王城の挑戦者' },
+  { name: '八段', minClears: 32, title: '覇王の導き手' },
+  { name: '九段', minClears: 34, title: '伝説の賢者' },
+  { name: '十段・免許皆伝', minClears: 36, title: '👑 伝説のまなび王' }
 ];
 
+const TOWER_AREAS = [
+  { id: 0, label: '1〜5F たしひき', min: 1, max: 5 },
+  { id: 1, label: '6〜10F かけ算', min: 6, max: 10 },
+  { id: 2, label: '11〜15F わり算', min: 11, max: 15 },
+  { id: 3, label: '16〜20F 大かけ算', min: 16, max: 20 },
+  { id: 4, label: '21〜25F ひらめき', min: 21, max: 25 },
+  { id: 5, label: '26〜30F 魔王城', min: 26, max: 30 },
+  { id: -1, label: 'ぜんぶ表示', min: 1, max: 30 }
+];
+
+let selectedTowerArea = null;
+
 const TOWER_STAGES = [
-  { id: 't1', floor: 1, name: '1F：2けたのたし算・ひき算', desc: 'くり上がり・くり下がりに気をつけよう', monster: '🟢', mName: 'スライム', count: 8, timePerQ: 18, exp: 70, gold: 90, type: 'addsub2' },
-  { id: 't2', floor: 2, name: '2F：九九スピード特訓', desc: '1問8秒！反射スピードできたえよう', monster: '🦇', mName: 'スピードコウモリ', count: 10, timePerQ: 8, exp: 90, gold: 110, type: 'kuku' },
-  { id: 't3', floor: 3, name: '3F：3けたのたし算', desc: '3けた＋3けたの筆算レベル！', monster: '🐺', mName: 'たし算オオカミ', count: 8, timePerQ: 22, exp: 120, gold: 140, type: 'add3' },
-  { id: 't4', floor: 4, name: '4F：3けたのひき算', desc: 'くり下がり2回に要注意！', monster: '🪨', mName: 'ひき算ゴーレム', count: 8, timePerQ: 24, exp: 140, gold: 160, type: 'sub3' },
-  { id: 't5', floor: 5, name: '5F：【中ボス】わり算（ぴったり）', desc: '九九のぎゃくを素早く見ぬけ！', monster: '👹', mName: 'わり算オーガ', count: 10, timePerQ: 12, exp: 180, gold: 220, type: 'div_exact', boss: true },
-  { id: 't6', floor: 6, name: '6F：あまりのあるわり算', desc: '「しょう」と「あまり」両方を入力！', monster: '🐙', mName: 'あまりクラーケン', count: 8, timePerQ: 22, exp: 210, gold: 240, type: 'div_rem' },
-  { id: 't7', floor: 7, name: '7F：2けた×1けたのかけ算', desc: '暗算やメモを使って正確に！', monster: '🦖', mName: 'かけ算レックス', count: 8, timePerQ: 22, exp: 240, gold: 280, type: 'mul2x1' },
-  { id: 't8', floor: 8, name: '8F：虫食い算パズル', desc: '□に入る数字をぎゃく算で見つけよう', monster: '🦉', mName: 'なぞなぞフクロウ', count: 8, timePerQ: 20, exp: 270, gold: 310, type: 'missing' },
-  { id: 't9', floor: 9, name: '9F：四則ミックスの試練', desc: '＋−×÷がランダムで襲ってくる！', monster: '🐉', mName: 'カオスドラゴン', count: 10, timePerQ: 20, exp: 320, gold: 380, type: 'mix' },
-  { id: 't10', floor: 10, name: '10F：【大魔王】総合計算マスター', desc: '全12問・制限時間シビア！真の王者へ', monster: '👑', mName: '計算大魔王', count: 12, timePerQ: 16, exp: 500, gold: 600, type: 'boss_all', boss: true }
+  // Area 1: 1-5F たし算・ひき算
+  { id: 't1', floor: 1, name: '1F：2けたのたし算', desc: 'くり上がりに気をつけてウォーミングアップ！', monster: '🟢', mName: 'スライム', count: 8, timePerQ: 18, exp: 60, gold: 80, type: 'add2' },
+  { id: 't2', floor: 2, name: '2F：2けたのひき算', desc: 'くり下がりのひき算を正確に！', monster: '🦔', mName: 'ハリネズミ', count: 8, timePerQ: 18, exp: 75, gold: 95, type: 'sub2' },
+  { id: 't3', floor: 3, name: '3F：3けたのたし算（初級）', desc: '3けた＋2けた・3けたに挑戦！', monster: '🐺', mName: 'たし算オオカミ', count: 8, timePerQ: 22, exp: 90, gold: 110, type: 'add3_easy' },
+  { id: 't4', floor: 4, name: '4F：3けたのたし算（くり上がり2回）', desc: '大きな3けた同士のたし算！', monster: '🐻', mName: 'ビッグベア', count: 8, timePerQ: 24, exp: 110, gold: 130, type: 'add3_hard' },
+  { id: 't5', floor: 5, name: '5F：【ボス】3けたひき算マスター', desc: 'くり下がり2回＆1000からのひき算！', monster: '🪨', mName: 'ひき算ゴーレム', count: 10, timePerQ: 22, exp: 150, gold: 190, type: 'sub3_boss', boss: true },
+
+  // Area 2: 6-10F かけ算
+  { id: 't6', floor: 6, name: '6F：九九ウォーミングアップ', desc: 'まずは1問10秒で九九をクリアしよう！', monster: '🐥', mName: 'ピヨナイト', count: 10, timePerQ: 10, exp: 110, gold: 130, type: 'kuku' },
+  { id: 't7', floor: 7, name: '7F：九九スピード特訓', desc: '1問6秒！反射スピードで打ちぬけ！', monster: '🦇', mName: 'スピードコウモリ', count: 12, timePerQ: 6, exp: 140, gold: 170, type: 'kuku' },
+  { id: 't8', floor: 8, name: '8F：何十・何百×1けた', desc: '「0」の数をまちがえないように！', monster: '🦊', mName: 'ゼロギツネ', count: 8, timePerQ: 14, exp: 145, gold: 175, type: 'mul_tens' },
+  { id: 't9', floor: 9, name: '9F：2けた×1けた（初級）', desc: '九九を2回使って正確に計算！', monster: '🦎', mName: 'トカゲ剣士', count: 8, timePerQ: 20, exp: 160, gold: 195, type: 'mul2x1_easy' },
+  { id: 't10', floor: 10, name: '10F：【ボス】2けた×1けた完全制覇', desc: 'くり上がり2回の強敵！全10問', monster: '🦖', mName: 'かけ算レックス', count: 10, timePerQ: 20, exp: 210, gold: 260, type: 'mul2x1_hard', boss: true },
+
+  // Area 3: 11-15F わり算
+  { id: 't11', floor: 11, name: '11F：わり算（2〜5の段）', desc: '九九のぎゃくを思い出そう！', monster: '🐸', mName: 'ケロまどうし', count: 8, timePerQ: 14, exp: 165, gold: 200, type: 'div_2to5' },
+  { id: 't12', floor: 12, name: '12F：わり算（6〜9の段）', desc: '7の段・8の段に要注意！', monster: '🐍', mName: 'スネーク術師', count: 8, timePerQ: 14, exp: 180, gold: 215, type: 'div_6to9' },
+  { id: 't13', floor: 13, name: '13F：わり算スピード特訓', desc: '1問7秒！全段からランダム出題！', monster: '🦅', mName: 'はやぶさ鳥', count: 12, timePerQ: 7, exp: 200, gold: 240, type: 'div_exact' },
+  { id: 't14', floor: 14, name: '14F：あまりのあるわり算（初級）', desc: '「しょう」と「あまり」両方を入力！', monster: '🦀', mName: 'あまりクラブ', count: 8, timePerQ: 24, exp: 215, gold: 255, type: 'div_rem_easy' },
+  { id: 't15', floor: 15, name: '15F：【ボス】あまりのあるわり算マスター', desc: '全10問！あまりを絶対にミスするな！', monster: '🐙', mName: 'あまりクラーケン', count: 10, timePerQ: 20, exp: 270, gold: 330, type: 'div_rem_hard', boss: true },
+
+  // Area 4: 16-20F 大きなかけ算
+  { id: 't16', floor: 16, name: '16F：3けた×1けたのかけ算', desc: 'メモを使ってもOK！正確に解ききろう', monster: '🦏', mName: 'サイ装甲兵', count: 8, timePerQ: 26, exp: 240, gold: 290, type: 'mul3x1' },
+  { id: 't17', floor: 17, name: '17F：何十×何十のかけ算', desc: '例：30×40＝1200！0の数に注意', monster: '🐬', mName: 'スプラッシュ魚', count: 8, timePerQ: 15, exp: 250, gold: 300, type: 'mul_tenxten' },
+  { id: 't18', floor: 18, name: '18F：2けた×2けた（初級）', desc: '小3後半の大技！じっくり筆算しよう', monster: '🦁', mName: 'レオン騎士', count: 6, timePerQ: 35, exp: 275, gold: 330, type: 'mul2x2_easy' },
+  { id: 't19', floor: 19, name: '19F：2けた×2けた（中級）', desc: '本格的な2けた同士のかけ算！', monster: '🐯', mName: 'タイガー将軍', count: 6, timePerQ: 35, exp: 300, gold: 360, type: 'mul2x2_mid' },
+  { id: 't20', floor: 20, name: '20F：【ボス】筆算キング決定戦', desc: '3けた加減＋3けた×1けた＋2けた×2けた！', monster: '👹', mName: '筆算キング', count: 8, timePerQ: 30, exp: 360, gold: 440, type: 'hissan_boss', boss: true },
+
+  // Area 5: 21-25F ひらめき・応用
+  { id: 't21', floor: 21, name: '21F：虫食い算（たし算・ひき算）', desc: '□に入る数字をぎゃく算で見ぬけ！', monster: '🦉', mName: 'なぞなぞフクロウ', count: 8, timePerQ: 20, exp: 280, gold: 330, type: 'missing_addsub' },
+  { id: 't22', floor: 22, name: '22F：虫食い算（かけ算・わり算）', desc: '□×7＝56 や □÷6＝8 に挑戦！', monster: '🧙', mName: 'パズル魔導士', count: 8, timePerQ: 18, exp: 300, gold: 350, type: 'missing_muldiv' },
+  { id: 't23', floor: 23, name: '23F：3つの数の計算', desc: '10や100のまとまりを作ると速いよ！', monster: '🤖', mName: 'トリプルロボ', count: 8, timePerQ: 24, exp: 320, gold: 380, type: 'three_nums' },
+  { id: 't24', floor: 24, name: '24F：時間・長さ・重さの単位計算', desc: '1時間＝60分、1m＝100cm、1km＝1000m！', monster: '⏱️', mName: 'クロノナイト', count: 8, timePerQ: 22, exp: 340, gold: 400, type: 'units' },
+  { id: 't25', floor: 25, name: '25F：【ボス】ひらめき賢者の試練', desc: '虫食い・3つの数・単位の総合バトル！', monster: '🦄', mName: 'ひらめき賢者', count: 10, timePerQ: 22, exp: 420, gold: 500, type: 'hirameki_boss', boss: true },
+
+  // Area 6: 26-30F 魔王城
+  { id: 't26', floor: 26, name: '26F：四則ミックスの門', desc: '＋−×÷がランダムで襲ってくる！', monster: '🐉', mName: 'カオスドラゴン', count: 10, timePerQ: 18, exp: 380, gold: 450, type: 'mix' },
+  { id: 't27', floor: 27, name: '27F：超高速四則ミックス', desc: '1問10秒・全12問のスピード地獄！', monster: '⚡', mName: 'らいじん兵', count: 12, timePerQ: 10, exp: 440, gold: 520, type: 'mix_fast' },
+  { id: 't28', floor: 28, name: '28F：【特別試練】ノーミス回廊', desc: 'HPはたったの1！1回でもミスすると即終了！', monster: '💀', mName: 'パーフェクト騎士', count: 10, timePerQ: 18, exp: 500, gold: 600, type: 'mix', maxHp: 1, boss: true },
+  { id: 't29', floor: 29, name: '29F：大魔王の親衛隊', desc: '全範囲から15問のロングバトル！', monster: '🔥', mName: '魔王親衛隊', count: 15, timePerQ: 18, exp: 580, gold: 700, type: 'boss_all' },
+  { id: 't30', floor: 30, name: '30F：【真・大魔王】計算大魔王', desc: '全30階の頂点！15問を制し伝説の王者へ！', monster: '👑', mName: '真・計算大魔王', count: 15, timePerQ: 15, exp: 800, gold: 1000, type: 'boss_all', boss: true }
 ];
 
 const SUBJECT_STAGES = [
@@ -1201,30 +1253,55 @@ function renderHome() {
   document.getElementById('weakBtn').textContent = `🔥 弱点(${user.weaknesses.length})`;
 }
 
+function selectTowerArea(areaId) {
+  selectedTowerArea = areaId;
+  playTone(560, 0.05);
+  renderTower();
+}
+
 function renderTower() {
-  const grid = document.getElementById('towerGrid');
-  grid.innerHTML = TOWER_STAGES.map((st, idx) => {
-    const cleared = user.clearedTower.includes(st.id);
-    const unlocked = idx === 0 || user.clearedTower.includes(TOWER_STAGES[idx - 1].id);
-    return `
-      <div class="stage-card ${cleared ? 'cleared' : ''} ${!unlocked ? 'locked' : ''} ${st.boss ? 'boss' : ''}">
-        <div>
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <span style="font-size:1.7rem;">${st.monster}</span>
-            <span class="mini-badge">${cleared ? '✅ クリアずみ' : (unlocked ? '⚔️ ちょうせんOK' : '🔒 ロック中')}</span>
-          </div>
-          <div style="font-weight:900;margin-top:6px;">${st.name}</div>
-          <div style="font-size:0.8rem;color:var(--muted);margin-top:3px;">${st.desc}</div>
-          <div style="font-size:0.78rem;color:var(--gold);font-weight:800;margin-top:6px;">
-            全${st.count}問（1問${st.timePerQ}秒） ／ EXP+${st.exp}・${st.gold}G
-          </div>
-        </div>
-        <button class="${st.boss ? 'btn-red' : 'btn-blue'}" ${unlocked ? '' : 'disabled'} onclick="startTowerStage('${st.id}')">
-          ${unlocked ? '⚔️ スタート！' : '🔒 まえの階をクリアしよう'}
-        </button>
-      </div>
-    `;
+  // Auto-select area of the highest unlocked stage on first visit
+  if (selectedTowerArea === null) {
+    let nextIdx = TOWER_STAGES.findIndex((st, idx) => !user.clearedTower.includes(st.id));
+    if (nextIdx === -1) nextIdx = TOWER_STAGES.length - 1;
+    const floor = TOWER_STAGES[nextIdx].floor;
+    selectedTowerArea = Math.floor((floor - 1) / 5);
+  }
+
+  const tabsEl = document.getElementById('towerAreaTabs');
+  tabsEl.innerHTML = TOWER_AREAS.map(a => {
+    const active = selectedTowerArea === a.id;
+    return `<button class="${active ? 'btn-blue' : ''}" style="font-size:0.8rem;padding:6px 10px;" onclick="selectTowerArea(${a.id})">${a.label}</button>`;
   }).join('');
+
+  const areaDef = TOWER_AREAS.find(a => a.id === selectedTowerArea) || TOWER_AREAS[0];
+  const grid = document.getElementById('towerGrid');
+  grid.innerHTML = TOWER_STAGES
+    .map((st, idx) => ({ st, idx }))
+    .filter(({ st }) => st.floor >= areaDef.min && st.floor <= areaDef.max)
+    .map(({ st, idx }) => {
+      const cleared = user.clearedTower.includes(st.id);
+      const unlocked = idx === 0 || user.clearedTower.includes(TOWER_STAGES[idx - 1].id);
+      const hpNote = st.maxHp === 1 ? ' ／ ❤️HP1' : '';
+      return `
+        <div class="stage-card ${cleared ? 'cleared' : ''} ${!unlocked ? 'locked' : ''} ${st.boss ? 'boss' : ''}">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size:1.7rem;">${st.monster}</span>
+              <span class="mini-badge">${cleared ? '✅ クリアずみ' : (unlocked ? '⚔️ ちょうせんOK' : '🔒 ロック中')}</span>
+            </div>
+            <div style="font-weight:900;margin-top:6px;">${st.name}</div>
+            <div style="font-size:0.8rem;color:var(--muted);margin-top:3px;">${st.desc}</div>
+            <div style="font-size:0.78rem;color:var(--gold);font-weight:800;margin-top:6px;">
+              全${st.count}問（1問${st.timePerQ}秒${hpNote}） ／ EXP+${st.exp}・${st.gold}G
+            </div>
+          </div>
+          <button class="${st.boss ? 'btn-red' : 'btn-blue'}" ${unlocked ? '' : 'disabled'} onclick="startTowerStage('${st.id}')">
+            ${unlocked ? '⚔️ スタート！' : '🔒 まえの階をクリアしよう'}
+          </button>
+        </div>
+      `;
+    }).join('');
 }
 
 function renderSubjects() {
@@ -1396,51 +1473,133 @@ function shuffle(arr) {
 }
 
 function genCalcQuestion(type) {
-  if (type === 'addsub2') {
-    if (Math.random() < 0.55) {
-      const a = rand(15, 79), b = rand(14, 68);
-      return { tag: '2けたのたし算', qText: `${a} ＋ ${b} ＝ ？`, answer: a + b, isChoice: false };
-    } else {
-      const a = rand(41, 98), b = rand(13, a - 12);
-      return { tag: '2けたのひき算', qText: `${a} − ${b} ＝ ？`, answer: a - b, isChoice: false };
+  if (type === 'add2') {
+    const a = rand(14, 79), b = rand(13, 69);
+    return { tag: '2けたのたし算', qText: `${a} ＋ ${b} ＝ ？`, answer: a + b, isChoice: false };
+  }
+  if (type === 'sub2') {
+    const a = rand(41, 98), b = rand(14, a - 12);
+    return { tag: '2けたのひき算', qText: `${a} − ${b} ＝ ？`, answer: a - b, isChoice: false };
+  }
+  if (type === 'add3_easy') {
+    const a = rand(112, 580), b = rand(25, 295);
+    return { tag: '3けたのたし算', qText: `${a} ＋ ${b} ＝ ？`, answer: a + b, isChoice: false };
+  }
+  if (type === 'add3_hard') {
+    const a = rand(256, 789), b = rand(167, 689);
+    return { tag: '3けたのたし算', qText: `${a} ＋ ${b} ＝ ？`, answer: a + b, isChoice: false };
+  }
+  if (type === 'sub3_boss') {
+    if (Math.random() < 0.35) {
+      const b = rand(123, 876);
+      return { tag: '1000からのひき算', qText: `1000 − ${b} ＝ ？`, answer: 1000 - b, isChoice: false };
     }
+    const a = rand(412, 954), b = rand(148, a - 85);
+    return { tag: '3けたのひき算', qText: `${a} − ${b} ＝ ？`, answer: a - b, isChoice: false };
   }
   if (type === 'kuku') {
     const a = rand(2, 9), b = rand(2, 9);
     return { tag: '九九スピード', qText: `${a} × ${b} ＝ ？`, answer: a * b, isChoice: false };
   }
-  if (type === 'add3') {
-    const a = rand(125, 689), b = rand(136, 498);
-    return { tag: '3けたのたし算', qText: `${a} ＋ ${b} ＝ ？`, answer: a + b, isChoice: false };
+  if (type === 'mul_tens') {
+    if (Math.random() < 0.55) {
+      const a = rand(2, 9) * 10, b = rand(2, 9);
+      return { tag: '何十×1けた', qText: `${a} × ${b} ＝ ？`, answer: a * b, isChoice: false };
+    }
+    const a = rand(2, 9) * 100, b = rand(2, 9);
+    return { tag: '何百×1けた', qText: `${a} × ${b} ＝ ？`, answer: a * b, isChoice: false };
   }
-  if (type === 'sub3') {
-    const a = rand(412, 954), b = rand(128, a - 85);
-    return { tag: '3けたのひき算', qText: `${a} − ${b} ＝ ？`, answer: a - b, isChoice: false };
+  if (type === 'mul2x1_easy') {
+    const a = rand(12, 43), b = rand(2, 5);
+    return { tag: '2けた×1けた', qText: `${a} × ${b} ＝ ？`, answer: a * b, isChoice: false };
+  }
+  if (type === 'mul2x1_hard') {
+    const a = rand(26, 98), b = rand(4, 9);
+    return { tag: '2けた×1けた', qText: `${a} × ${b} ＝ ？`, answer: a * b, isChoice: false };
+  }
+  if (type === 'div_2to5') {
+    const b = rand(2, 5), ans = rand(2, 9);
+    return { tag: 'わり算（2〜5の段）', qText: `${b * ans} ÷ ${b} ＝ ？`, answer: ans, isChoice: false };
+  }
+  if (type === 'div_6to9') {
+    const b = rand(6, 9), ans = rand(2, 9);
+    return { tag: 'わり算（6〜9の段）', qText: `${b * ans} ÷ ${b} ＝ ？`, answer: ans, isChoice: false };
   }
   if (type === 'div_exact') {
     const b = rand(2, 9), ans = rand(2, 9);
-    return { tag: 'わり算', qText: `${b * ans} ÷ ${b} ＝ ？`, answer: ans, isChoice: false };
+    return { tag: 'わり算スピード', qText: `${b * ans} ÷ ${b} ＝ ？`, answer: ans, isChoice: false };
   }
-  if (type === 'div_rem') {
-    const b = rand(3, 9), q = rand(2, 9), r = rand(1, b - 1);
+  if (type === 'div_rem_easy') {
+    const b = rand(3, 6), q = rand(2, 8), r = rand(1, b - 1);
     return { tag: 'あまりのあるわり算', qText: `${b * q + r} ÷ ${b} ＝ ？`, sub: '「しょう」と「あまり」の両方を入れよう！', answer: q, rem: r, hasRem: true, isChoice: false };
   }
-  if (type === 'mul2x1') {
-    const a = rand(12, 89), b = rand(2, 9);
-    return { tag: '2けた×1けた', qText: `${a} × ${b} ＝ ？`, answer: a * b, isChoice: false };
+  if (type === 'div_rem_hard') {
+    const b = rand(5, 9), q = rand(3, 9), r = rand(1, b - 1);
+    return { tag: 'あまりのあるわり算', qText: `${b * q + r} ÷ ${b} ＝ ？`, sub: '「しょう」と「あまり」の両方を入れよう！', answer: q, rem: r, hasRem: true, isChoice: false };
   }
-  if (type === 'missing') {
-    const mode = rand(1, 3);
-    if (mode === 1) {
-      const x = rand(15, 75), b = rand(12, 65);
-      return { tag: '虫食い算', qText: `□ ＋ ${b} ＝ ${x + b}`, sub: '□に入る数字は？', answer: x, isChoice: false };
-    } else if (mode === 2) {
-      const x = rand(3, 9), b = rand(3, 9);
-      return { tag: '虫食い算', qText: `□ × ${b} ＝ ${x * b}`, sub: '□に入る数字は？', answer: x, isChoice: false };
-    } else {
-      const x = rand(25, 95), b = rand(12, x - 10);
-      return { tag: '虫食い算', qText: `${x} − □ ＝ ${x - b}`, sub: '□に入る数字は？', answer: b, isChoice: false };
+  if (type === 'mul3x1') {
+    const a = rand(112, 489), b = rand(2, 7);
+    return { tag: '3けた×1けた', qText: `${a} × ${b} ＝ ？`, answer: a * b, isChoice: false };
+  }
+  if (type === 'mul_tenxten') {
+    const a = rand(2, 9) * 10, b = rand(2, 9) * 10;
+    return { tag: '何十×何十', qText: `${a} × ${b} ＝ ？`, answer: a * b, isChoice: false };
+  }
+  if (type === 'mul2x2_easy') {
+    const a = rand(12, 29), b = rand(11, 19);
+    return { tag: '2けた×2けた（初級）', qText: `${a} × ${b} ＝ ？`, answer: a * b, isChoice: false };
+  }
+  if (type === 'mul2x2_mid') {
+    const a = rand(21, 58), b = rand(13, 39);
+    return { tag: '2けた×2けた（中級）', qText: `${a} × ${b} ＝ ？`, answer: a * b, isChoice: false };
+  }
+  if (type === 'hissan_boss') {
+    const p = ['add3_hard', 'sub3_boss', 'mul3x1', 'mul2x2_easy'];
+    return genCalcQuestion(p[rand(0, p.length - 1)]);
+  }
+  if (type === 'missing_addsub') {
+    if (Math.random() < 0.5) {
+      const x = rand(15, 78), b = rand(12, 65);
+      return { tag: '虫食い算（たし算）', qText: `□ ＋ ${b} ＝ ${x + b}`, sub: '□に入る数字は？', answer: x, isChoice: false };
     }
+    const x = rand(35, 98), b = rand(14, x - 12);
+    return { tag: '虫食い算（ひき算）', qText: `${x} − □ ＝ ${x - b}`, sub: '□に入る数字は？', answer: b, isChoice: false };
+  }
+  if (type === 'missing_muldiv') {
+    if (Math.random() < 0.55) {
+      const x = rand(3, 9), b = rand(3, 9);
+      return { tag: '虫食い算（かけ算）', qText: `□ × ${b} ＝ ${x * b}`, sub: '□に入る数字は？', answer: x, isChoice: false };
+    }
+    const b = rand(3, 9), ans = rand(3, 9);
+    return { tag: '虫食い算（わり算）', qText: `□ ÷ ${b} ＝ ${ans}`, sub: '□に入る数字は？', answer: b * ans, isChoice: false };
+  }
+  if (type === 'three_nums') {
+    if (Math.random() < 0.55) {
+      const a = rand(15, 48), b = rand(12, 45), c = rand(11, 39);
+      return { tag: '3つの数のたし算', qText: `${a} ＋ ${b} ＋ ${c} ＝ ？`, answer: a + b + c, isChoice: false };
+    }
+    const b = rand(15, 38), c = rand(12, 35), a = b + c + rand(10, 45);
+    return { tag: '3つの数のひき算', qText: `${a} − ${b} − ${c} ＝ ？`, answer: a - b - c, isChoice: false };
+  }
+  if (type === 'units') {
+    const kind = rand(1, 4);
+    if (kind === 1) {
+      const h = rand(1, 3), m = rand(5, 55);
+      return { tag: '時間の単位', qText: `${h}時間${m}分 ＝ □分`, sub: '1時間＝60分で計算しよう！', answer: h * 60 + m, isChoice: false };
+    } else if (kind === 2) {
+      const m = rand(1, 8), cm = rand(5, 95);
+      return { tag: '長さの単位', qText: `${m}m ${cm}cm ＝ □cm`, sub: '1m＝100cmだよ！', answer: m * 100 + cm, isChoice: false };
+    } else if (kind === 3) {
+      const km = rand(1, 5), m = rand(1, 9) * 100;
+      return { tag: '長さの単位', qText: `${km}km ${m}m ＝ □m`, sub: '1km＝1000mだよ！', answer: km * 1000 + m, isChoice: false };
+    } else {
+      const kg = rand(1, 4), g = rand(1, 9) * 100;
+      return { tag: '重さの単位', qText: `${kg}kg ${g}g ＝ □g`, sub: '1kg＝1000gだよ！', answer: kg * 1000 + g, isChoice: false };
+    }
+  }
+  if (type === 'hirameki_boss') {
+    const p = ['missing_addsub', 'missing_muldiv', 'three_nums', 'units'];
+    return genCalcQuestion(p[rand(0, p.length - 1)]);
   }
   if (type === 'dagashi') {
     const snacks = [
@@ -1461,8 +1620,16 @@ function genCalcQuestion(type) {
       return { tag: '🍬 駄菓子まとめ買い', qText: `${s1[0]}(${s1[1]}円) を ${qty}こ`, sub: 'ごうけいは いくら？', answer: s1[1] * qty, isChoice: false };
     }
   }
-  // mix / boss_all
-  const pool = ['addsub2', 'kuku', 'add3', 'sub3', 'div_exact', 'mul2x1', 'missing'];
+  if (type === 'mix_fast') {
+    const p = ['add2', 'sub2', 'kuku', 'div_exact', 'mul_tens'];
+    return genCalcQuestion(p[rand(0, p.length - 1)]);
+  }
+  if (type === 'boss_all') {
+    const p = ['add3_hard', 'sub3_boss', 'kuku', 'div_exact', 'mul2x1_hard', 'missing_addsub', 'missing_muldiv', 'three_nums', 'units'];
+    return genCalcQuestion(p[rand(0, p.length - 1)]);
+  }
+  // default mix
+  const pool = ['add2', 'sub2', 'kuku', 'add3_easy', 'div_exact', 'mul2x1_easy', 'missing_addsub'];
   return genCalcQuestion(pool[rand(0, pool.length - 1)]);
 }
 
@@ -1498,6 +1665,7 @@ function startTowerStage(id) {
     mName: st.mName,
     questions: qs,
     timePerQ: st.timePerQ,
+    maxHp: st.maxHp || 3,
     baseExp: st.exp,
     baseGold: st.gold
   });
@@ -1585,7 +1753,8 @@ function launchBattle(cfg) {
     mName: cfg.mName,
     questions: cfg.questions,
     qIdx: 0,
-    hp: cfg.mode === 'timeattack' ? 99 : 3,
+    maxHp: cfg.mode === 'timeattack' ? 99 : (cfg.maxHp || 3),
+    hp: cfg.mode === 'timeattack' ? 99 : (cfg.maxHp || 3),
     combo: 0,
     correctCount: 0,
     expEarned: 0,
@@ -1680,7 +1849,8 @@ function updateBattleHud() {
   } else {
     document.getElementById('bHudLeftLabel').textContent = 'もんだい';
     document.getElementById('bHudLeft').textContent = `${battle.qIdx + 1} / ${battle.questions.length}`;
-    document.getElementById('bHudHp').textContent = '❤️'.repeat(Math.max(0, battle.hp)) + '🖤'.repeat(Math.max(0, 3 - battle.hp));
+    const mHp = battle.maxHp || 3;
+    document.getElementById('bHudHp').textContent = '❤️'.repeat(Math.max(0, battle.hp)) + '🖤'.repeat(Math.max(0, mHp - battle.hp));
   }
   document.getElementById('bHudCombo').textContent = battle.combo;
 
@@ -2052,7 +2222,7 @@ function renderLicenseCanvas() {
   ctx.fillStyle = '#FFFFFF';
   ctx.font = '900 32px "Hiragino Maru Gothic ProN", sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('🔥 めざせ！計算の塔 10F制覇＆伝説の賢者！ 🔥', W / 2, 698);
+  ctx.fillText('🔥 めざせ！計算の塔 30F制覇＆伝説の賢者！ 🔥', W / 2, 698);
 
   return canvas.toDataURL('image/png');
 }
