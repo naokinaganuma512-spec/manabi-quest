@@ -592,6 +592,9 @@
   .rar-R { background: #3B82F6; color: #fff; }
   .rar-SR { background: #A855F7; color: #fff; }
   .rar-SSR { background: linear-gradient(90deg, #FFD166, #FF595E); color: #161B33; }
+  .rar-UR { background: linear-gradient(90deg, #FF595E, #FFD166, #38D39F, #4CC9F0, #B388FF); color: #161B33; border: 1px solid #fff; }
+
+  .gacha-card.rar-UR { border-color: #4CC9F0; background: linear-gradient(135deg, #1E1B4B, #581C87, #7C2D12); box-shadow: 0 0 22px rgba(76, 201, 240, 0.85); }
 
   /* Inputs */
   input[type="text"], textarea {
@@ -727,7 +730,7 @@
           <span class="mini-badge">⚔️ こうげき：<span id="homeAtk">10</span></span>
           <span class="mini-badge">✅ 累計せいかい：<span id="homeCorrect">0</span>問</span>
           <span class="mini-badge">🔥 最高コンボ：<span id="homeBestCombo">0</span></span>
-          <span class="mini-badge">👾 図鑑：<span id="homeDexCount">1</span>/24</span>
+          <span class="mini-badge">👾 図鑑：<span id="homeDexCount">1</span>/<span id="homeDexTotal">60</span></span>
         </div>
       </div>
       <div style="display:flex;flex-direction:column;gap:8px;min-width:150px;">
@@ -836,13 +839,16 @@
         </div>
       </div>
 
-      <h2><span>🥚 なぞのタマゴ（相棒モンスターガチャ）</span></h2>
+      <h2><span>🥚 なぞのタマゴ（相棒モンスターガチャ・全60種！）</span></h2>
       <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--bg-card);padding:14px;border-radius:14px;border:2px solid var(--border);margin-bottom:16px;">
         <div>
-          <div style="font-weight:900;font-size:1.05rem;">🥚 ふしぎな相棒タマゴ（1回 300G）</div>
-          <div style="font-size:0.84rem;color:var(--muted);">全24種の相棒モンスター（N / R / SR / SSR）が仲間になる！被ったらボーナスEXP！</div>
+          <div style="font-weight:900;font-size:1.05rem;">🥚 ふしぎな相棒タマゴ（UR・SSRは超激レア！）</div>
+          <div style="font-size:0.84rem;color:var(--muted);">全60種の相棒モンスター（N / R / SR / SSR / 虹UR）が仲間になる！被ったらボーナスEXP！</div>
         </div>
-        <button class="btn-gold" onclick="hatchEgg()">🥚 タマゴをかえす（300G）</button>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button class="btn-blue" onclick="hatchEgg(1)">🥚 1回（300G）</button>
+          <button class="btn-gold" onclick="hatchEgg(5)">🌟 5連タマゴ（1350G）</button>
+        </div>
       </div>
 
       <h2>🎨 免許証フレームショップ（ロイロ提出カードを着せかえ！）</h2>
@@ -1289,7 +1295,47 @@ const MONSTERS_DEX = [
   { id: 'm22', name: 'ぎんがユニバース', emoji: '🌌', rar: 'SSR' },
   { id: 'm23', name: '黄金ライオン', emoji: '🦁', rar: 'SSR' },
   { id: 'm24', name: '伝説の賢者王', emoji: '👑', rar: 'SSR' },
-  { id: 'm25', name: 'ゆきだるま王', emoji: '☃️', rar: 'SSR', eventOnly: true }
+  { id: 'm25', name: 'ゆきだるま王', emoji: '☃️', rar: 'SSR', eventOnly: true },
+  // New N (10)
+  { id: 'm26', name: 'ハムスター兵', emoji: '🐹', rar: 'N' },
+  { id: 'm27', name: 'くまナイト', emoji: '🐻', rar: 'N' },
+  { id: 'm28', name: 'コアラせんし', emoji: '🐨', rar: 'N' },
+  { id: 'm29', name: 'リススカウト', emoji: '🐿️', rar: 'N' },
+  { id: 'm30', name: 'ヒヨコ魔導士', emoji: '🐣', rar: 'N' },
+  { id: 'm31', name: 'アヒル水兵', emoji: '🦆', rar: 'N' },
+  { id: 'm32', name: 'カメガード', emoji: '🐢', rar: 'N' },
+  { id: 'm33', name: 'カニチョキ丸', emoji: '🦀', rar: 'N' },
+  { id: 'm34', name: 'テントウムシ丸', emoji: '🐞', rar: 'N' },
+  { id: 'm35', name: 'ハチスピード', emoji: '🐝', rar: 'N' },
+  // New R (8)
+  { id: 'm36', name: 'オオカミ剣士', emoji: '🐺', rar: 'R' },
+  { id: 'm37', name: 'イノシシ突撃', emoji: '🐗', rar: 'R' },
+  { id: 'm38', name: 'タコまじゅつし', emoji: '🐙', rar: 'R' },
+  { id: 'm39', name: 'サメハンター', emoji: '🦈', rar: 'R' },
+  { id: 'm40', name: 'ワシストライク', emoji: '🦅', rar: 'R' },
+  { id: 'm41', name: 'サソリ忍者', emoji: '🦂', rar: 'R' },
+  { id: 'm42', name: 'シロクマ将軍', emoji: '🐻‍❄️', rar: 'R' },
+  { id: 'm43', name: 'フラミンゴ舞', emoji: '🦩', rar: 'R' },
+  // New SR (8)
+  { id: 'm44', name: 'トリケラ装甲', emoji: '🦕', rar: 'SR' },
+  { id: 'm45', name: 'クジラ大海王', emoji: '🐳', rar: 'SR' },
+  { id: 'm46', name: 'クジャク光羽', emoji: '🦚', rar: 'SR' },
+  { id: 'm47', name: 'ゴースト伯爵', emoji: '👻', rar: 'SR' },
+  { id: 'm48', name: 'エイリアンX', emoji: '👽', rar: 'SR' },
+  { id: 'm49', name: '炎の精霊イフ', emoji: '🔥', rar: 'SR' },
+  { id: 'm50', name: '氷の精霊フロス', emoji: '❄️', rar: 'SR' },
+  { id: 'm51', name: '雷の精霊ボルト', emoji: '⚡', rar: 'SR' },
+  // New SSR (4)
+  { id: 'm52', name: 'メテオスター', emoji: '☄️', rar: 'SSR' },
+  { id: 'm53', name: 'オーロラ精霊', emoji: '🌈', rar: 'SSR' },
+  { id: 'm54', name: '深海リヴァイア', emoji: '🐋', rar: 'SSR' },
+  { id: 'm55', name: '太陽神ソル', emoji: '☀️', rar: 'SSR' },
+  // New UR (5 - Ultra Rare!)
+  { id: 'm56', name: '虹龍レインボー', emoji: '🐲', rar: 'UR' },
+  { id: 'm57', name: '時空のクロノス', emoji: '⏳', rar: 'UR' },
+  { id: 'm58', name: '星雲エンペラー', emoji: '🌠', rar: 'UR' },
+  { id: 'm59', name: '黄金フェニックス', emoji: '🔱', rar: 'UR' },
+  { id: 'm60', name: '無限のまなび神', emoji: '💎', rar: 'UR' }
 ];
 
 // ===== Save Data =====
@@ -1511,6 +1557,8 @@ function renderHome() {
   document.getElementById('homeCorrect').textContent = user.totalCorrect;
   document.getElementById('homeBestCombo').textContent = user.bestCombo;
   document.getElementById('homeDexCount').textContent = user.ownedMonsters.length;
+  const dexTotalEl = document.getElementById('homeDexTotal');
+  if (dexTotalEl) dexTotalEl.textContent = MONSTERS_DEX.length;
   document.getElementById('homeTowerProg').textContent = `${user.clearedTower.length} / ${TOWER_STAGES.length}F`;
   document.getElementById('homeSubProg').textContent = `${user.clearedSubjects.length} / ${SUBJECT_STAGES.length}`;
   document.getElementById('homeTaBest').textContent = `最高 ${user.bestTimeAttack}問`;
@@ -1807,35 +1855,64 @@ function equipItem(id) {
   showToast('⚔️ そうびをかえたよ！');
 }
 
-function hatchEgg() {
-  if (user.gold < 300) {
-    showToast('💰 ゴールドがたりないよ！（300Gひつよう）');
+function hatchEgg(count = 1) {
+  const cost = count === 5 ? 1350 : 300;
+  if (user.gold < cost) {
+    showToast(`💰 ゴールドがたりないよ！（${cost}Gひつよう）`);
     return;
   }
-  user.gold -= 300;
-  // Weighted rarity roll
-  const r = Math.random();
-  let rar = 'N';
-  if (r > 0.92) rar = 'SSR';
-  else if (r > 0.74) rar = 'SR';
-  else if (r > 0.42) rar = 'R';
+  user.gold -= cost;
 
-  const pool = MONSTERS_DEX.filter(m => m.rar === rar && !m.eventOnly);
-  const picked = pool[Math.floor(Math.random() * pool.length)];
-  const isNew = !user.ownedMonsters.includes(picked.id);
+  const fever = getTodayFever();
+  const boost = fever.gachaBoost ? 1.5 : 1.0;
+  const results = [];
+  let bonusExpTotal = 0;
 
-  if (isNew) {
-    user.ownedMonsters.push(picked.id);
-    playFanfare();
-    showToast(`🎉 NEW! [${picked.rar}] ${picked.emoji} ${picked.name} が仲間になった！`);
-  } else {
-    gainRewards(40, 0);
-    playSuccess();
-    showToast(`🥚 ${picked.emoji} ${picked.name}（もってる！EXP +40 ゲット！）`);
+  for (let i = 0; i < count; i++) {
+    // Harder rarity rates: UR 1%, SSR 3%, SR 11%, R 30%, N 55% (boosted on Friday)
+    const r = Math.random() * 100;
+    const urCut = 1.0 * boost;
+    const ssrCut = urCut + 3.0 * boost;
+    const srCut = ssrCut + 11.0 * (fever.gachaBoost ? 1.25 : 1.0);
+    const rCut = srCut + 30.0;
+
+    let rar = 'N';
+    if (r < urCut) rar = 'UR';
+    else if (r < ssrCut) rar = 'SSR';
+    else if (r < srCut) rar = 'SR';
+    else if (r < rCut) rar = 'R';
+
+    const pool = MONSTERS_DEX.filter(m => m.rar === rar && !m.eventOnly);
+    const picked = pool[Math.floor(Math.random() * pool.length)];
+    const isNew = !user.ownedMonsters.includes(picked.id);
+    if (isNew) {
+      user.ownedMonsters.push(picked.id);
+    } else {
+      const dupExp = rar === 'UR' ? 200 : (rar === 'SSR' ? 120 : (rar === 'SR' ? 70 : 35));
+      bonusExpTotal += dupExp;
+    }
+    results.push({ m: picked, isNew });
   }
-  saveData();
+
+  if (bonusExpTotal > 0) gainRewards(bonusExpTotal, 0);
+  else saveData();
+
+  playFanfare();
   renderHeader();
   renderShop();
+
+  document.getElementById('gachaModalTitle').textContent = count === 5 ? '🌟 相棒タマゴ 5連結果！' : '🥚 相棒タマゴ結果！';
+  document.getElementById('gachaResultGrid').innerHTML = results.map(res => `
+    <div class="gacha-card rar-${res.m.rar}">
+      <div><span class="rarity-tag rar-${res.m.rar}">${res.m.rar}</span></div>
+      <div style="font-size:2.6rem;margin:6px 0;">${res.m.emoji}</div>
+      <div style="font-weight:900;font-size:0.84rem;">${res.m.name}</div>
+      <div style="font-size:0.78rem;color:var(--gold);font-weight:900;margin-top:4px;">
+        ${res.isNew ? '✨ NEW!' : '⭐ EXPゲット！'}
+      </div>
+    </div>
+  `).join('');
+  document.getElementById('gachaModal').classList.add('open');
 }
 
 function renderDex() {
