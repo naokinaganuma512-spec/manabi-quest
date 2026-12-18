@@ -78,6 +78,72 @@
     gap: 8px;
   }
 
+  .fever-strip {
+    background: linear-gradient(90deg, #3A0CA3, #7209B7, #F72585);
+    border: 2px solid var(--gold);
+    border-radius: 14px;
+    padding: 8px 14px;
+    margin-bottom: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-weight: 900;
+    font-size: 0.9rem;
+  }
+
+  .mission-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  @media (max-width: 720px) {
+    .mission-grid { grid-template-columns: 1fr; }
+  }
+
+  .mission-card {
+    background: #161B33;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .mission-card.done { border-color: var(--gold); background: #262A4A; }
+  .mission-card.claimed { border-color: var(--green); opacity: 0.72; }
+
+  .gacha-result-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+    gap: 10px;
+    margin: 14px 0;
+  }
+
+  .gacha-card {
+    background: #161B33;
+    border: 3px solid var(--border);
+    border-radius: 14px;
+    padding: 10px 6px;
+    text-align: center;
+  }
+  .gacha-card.rar-R { border-color: #3B82F6; }
+  .gacha-card.rar-SR { border-color: #A855F7; box-shadow: 0 0 12px rgba(168,85,247,0.45); }
+  .gacha-card.rar-SSR { border-color: #FFD166; background: linear-gradient(135deg, #2D1B4E, #4A2511); box-shadow: 0 0 16px rgba(255,209,102,0.65); }
+
+  .frame-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: center;
+    margin: 8px 0;
+  }
+
   .stat-pill {
     background: var(--bg-panel);
     border: 2px solid var(--border);
@@ -613,6 +679,7 @@
   <div class="header-pills">
     <span class="stat-pill">⭐ Lv.<span id="hdrLv">1</span></span>
     <span class="stat-pill" style="color:var(--gold);">💰 <span id="hdrGold">0</span>G</span>
+    <span class="stat-pill" style="color:var(--purple);">🎟️ <span id="hdrTickets">0</span>枚</span>
     <span class="stat-pill" style="color:var(--blue);">🏅 <span id="hdrDan">10級</span></span>
     <button class="btn-gold" onclick="openLicenseModal()">🪪 免許証カード</button>
     <button onclick="toggleSound()" id="soundBtn">🔊</button>
@@ -625,12 +692,20 @@
     <button class="nav-tab active" data-screen="homeScreen" onclick="showScreen('homeScreen')">🏰 ぼうけん</button>
     <button class="nav-tab" data-screen="towerScreen" onclick="showScreen('towerScreen')">🗼 計算の塔</button>
     <button class="nav-tab" data-screen="subjectScreen" onclick="showScreen('subjectScreen')">📚 国語・理社</button>
-    <button class="nav-tab" data-screen="shopScreen" onclick="showScreen('shopScreen')">🛡️ そうび・タマゴ</button>
+    <button class="nav-tab" data-screen="shopScreen" onclick="showScreen('shopScreen')">🎰 ガチャ・そうび</button>
     <button class="nav-tab" data-screen="dexScreen" onclick="showScreen('dexScreen')">📖 図鑑・セーブ</button>
   </nav>
 
   <!-- HOME SCREEN -->
   <section id="homeScreen" class="screen active">
+    <div class="fever-strip">
+      <span id="feverDayText">✨ きょうの曜日フィーバー！</span>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span style="font-size:0.82rem;background:rgba(0,0,0,0.3);padding:3px 10px;border-radius:999px;" id="streakBadge">🔥 連続1日目</span>
+        <button class="btn-gold" style="padding:4px 10px;font-size:0.8rem;" onclick="openCodeModal()">🎁 あいことば</button>
+      </div>
+    </div>
+
     <div class="panel hero-banner">
       <div class="avatar-box" onclick="cycleAvatar()" title="タップでアバター変更">
         <span id="heroAvatar">🧙</span>
@@ -659,6 +734,14 @@
         <button class="btn-gold" onclick="openLicenseModal()">🪪 ロイロ用カード</button>
         <button onclick="openProfileEdit()">✏️ なまえ変更</button>
       </div>
+    </div>
+
+    <div class="panel" style="padding:12px 14px;">
+      <h2 style="margin-bottom:4px;font-size:0.98rem;">
+        <span>📅 きょうのデイリーミッション（毎日リセット！）</span>
+        <span style="font-size:0.78rem;color:var(--gold);">クリアでG＆ガチャチケ！</span>
+      </h2>
+      <div class="mission-grid" id="dailyMissionGrid"></div>
     </div>
 
     <div class="dungeon-grid">
@@ -738,9 +821,22 @@
   <section id="shopScreen" class="screen">
     <div class="panel">
       <h2>
-        <span>🥚 なぞのタマゴ（相棒モンスターガチャ）</span>
-        <span style="color:var(--gold);font-size:0.95rem;">所持金：<span id="shopGold">0</span>G</span>
+        <span>🎰 伝説の武器ガチャ（かぶると＋強化！）</span>
+        <span style="color:var(--gold);font-size:0.95rem;">💰 <span id="shopGold">0</span>G ／ 🎟️ <span id="shopTickets">0</span>枚</span>
       </h2>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:linear-gradient(135deg,#2B2252,#1F2952);padding:14px;border-radius:14px;border:2.5px solid var(--gold);margin-bottom:14px;">
+        <div>
+          <div style="font-weight:900;font-size:1.05rem;">⚔️ 伝説の武器ガチャ（全12種・虹SSRあり！）</div>
+          <div style="font-size:0.82rem;color:var(--muted);">同じ武器が出ると自動で「＋1 → ＋2」と限界突破して強くなるよ！金曜はレア率UP！</div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button class="btn-purple" onclick="pullWeaponGacha(1, true)" id="ticketPullBtn">🎟️ チケットで1回</button>
+          <button class="btn-blue" onclick="pullWeaponGacha(1, false)">🎰 1回（200G）</button>
+          <button class="btn-gold" onclick="pullWeaponGacha(5, false)">🌟 5連ガチャ（900G）</button>
+        </div>
+      </div>
+
+      <h2><span>🥚 なぞのタマゴ（相棒モンスターガチャ）</span></h2>
       <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--bg-card);padding:14px;border-radius:14px;border:2px solid var(--border);margin-bottom:16px;">
         <div>
           <div style="font-weight:900;font-size:1.05rem;">🥚 ふしぎな相棒タマゴ（1回 300G）</div>
@@ -749,7 +845,10 @@
         <button class="btn-gold" onclick="hatchEgg()">🥚 タマゴをかえす（300G）</button>
       </div>
 
-      <h2>🛡️ ぶき・そうびショップ（こうげき力＆まなびパワーUP）</h2>
+      <h2>🎨 免許証フレームショップ（ロイロ提出カードを着せかえ！）</h2>
+      <div class="grid-cards" id="frameShopGrid" style="margin-bottom:18px;"></div>
+
+      <h2>🛡️ ぶき・そうび一覧（ショップ＆ガチャ獲得ぶき）</h2>
       <div class="grid-cards" id="equipShopGrid"></div>
     </div>
   </section>
@@ -897,7 +996,8 @@
   <div class="modal-box">
     <button class="modal-close" onclick="closeModal('licenseModal')">✕ とじる</button>
     <h2 style="margin:0 0 8px;">🪪 ぼうけんしゃ免許証（ロイロノート提出用）</h2>
-    <p style="margin:0 0 8px;font-size:0.84rem;color:var(--muted);">下のカードを画像保存して、ロイロノートの提出箱でクラスのみんなとレベルや段位を競い合おう！</p>
+    <p style="margin:0 0 6px;font-size:0.84rem;color:var(--muted);">フレームを着せかえて画像保存し、ロイロノートの提出箱でクラスのみんなと競い合おう！</p>
+    <div class="frame-chips" id="licenseFrameChips"></div>
     <div class="card-preview">
       <img id="licensePreviewImg" alt="まなびクエスト免許証">
     </div>
@@ -905,6 +1005,27 @@
       <button class="btn-gold" onclick="downloadLicense()">📷 免許証カード（PNG）を保存</button>
       <button onclick="closeModal('licenseModal')">とじる</button>
     </div>
+  </div>
+</div>
+
+<!-- Gacha Result Modal -->
+<div class="modal-backdrop" id="gachaModal">
+  <div class="modal-box" style="text-align:center;">
+    <button class="modal-close" onclick="closeModal('gachaModal')">✕</button>
+    <h2 style="margin-top:0;color:var(--gold);" id="gachaModalTitle">🎰 ガチャ結果！</h2>
+    <div class="gacha-result-grid" id="gachaResultGrid"></div>
+    <button class="btn-gold" onclick="closeModal('gachaModal')">✅ OK！</button>
+  </div>
+</div>
+
+<!-- Secret Code Modal -->
+<div class="modal-backdrop" id="codeModal">
+  <div class="modal-box" style="max-width:460px;">
+    <button class="modal-close" onclick="closeModal('codeModal')">✕</button>
+    <h2 style="margin-top:0;">🎁 ひみつのあいことば</h2>
+    <p style="font-size:0.85rem;color:var(--muted);margin-top:0;">先生から教えてもらった「あいことば」を入れると、とくべつなプレゼントがもらえるよ！</p>
+    <input type="text" id="secretCodeInput" maxlength="20" placeholder="ここにあいことばを入力" style="margin-bottom:12px;">
+    <button class="btn-gold" style="width:100%;" onclick="redeemSecretCode()">🎁 プレゼントをうけとる！</button>
   </div>
 </div>
 
@@ -1088,13 +1209,60 @@ const SUBJECT_STAGES = [
 ];
 
 const EQUIPMENTS = [
-  { id: 'e1', name: 'えんぴつソード', emoji: '✏️', atk: 5, cost: 150, desc: 'はじめての武器！こうげき+5' },
-  { id: 'e2', name: 'じょうぎシールド', emoji: '📏', atk: 10, cost: 320, desc: 'まっすぐ守る盾！こうげき+10' },
-  { id: 'e3', name: 'コンパスランス', emoji: '🧭', atk: 18, cost: 600, desc: '正確な一撃！こうげき+18' },
-  { id: 'e4', name: 'そろばんブレード', emoji: '🧮', atk: 30, cost: 1100, desc: '計算の達人の剣！こうげき+30' },
-  { id: 'e5', name: 'ちえの魔導書', emoji: '📕', atk: 48, cost: 1800, desc: '全教科の力が宿る！こうげき+48' },
-  { id: 'e6', name: '伝説の黄金ペン', emoji: '🖋️', atk: 80, cost: 3200, desc: '最強の武器！こうげき+80' }
+  { id: 'e1', name: 'えんぴつソード', emoji: '✏️', atk: 5, cost: 150, rar: 'N', source: 'shop', desc: 'はじめての武器！こうげき+5' },
+  { id: 'e2', name: 'じょうぎシールド', emoji: '📏', atk: 10, cost: 320, rar: 'N', source: 'shop', desc: 'まっすぐ守る盾！こうげき+10' },
+  { id: 'e3', name: 'コンパスランス', emoji: '🧭', atk: 18, cost: 600, rar: 'R', source: 'shop', desc: '正確な一撃！こうげき+18' },
+  { id: 'e4', name: 'そろばんブレード', emoji: '🧮', atk: 30, cost: 1100, rar: 'R', source: 'shop', desc: '計算の達人の剣！こうげき+30' },
+  { id: 'e5', name: 'ちえの魔導書', emoji: '📕', atk: 48, cost: 1800, rar: 'SR', source: 'shop', desc: '全教科の力が宿る！こうげき+48' },
+  { id: 'e6', name: '伝説の黄金ペン', emoji: '🖋️', atk: 80, cost: 3200, rar: 'SSR', source: 'shop', desc: 'ショップ最強の武器！こうげき+80' },
+  // Gacha-exclusive weapons (12)
+  { id: 'g1', name: '木のえんぴつ剣', emoji: '🪵', atk: 6, rar: 'N', source: 'gacha', desc: 'ガチャ限定！木のぬくもり' },
+  { id: 'g2', name: 'けしごむハンマー', emoji: '🧼', atk: 8, rar: 'N', source: 'gacha', desc: 'ミスを消し去るハンマー' },
+  { id: 'g3', name: 'ノートシールド', emoji: '📓', atk: 10, rar: 'N', source: 'gacha', desc: '方眼ノートの守り' },
+  { id: 'g4', name: 'けいこうペン剣', emoji: '🖍️', atk: 16, rar: 'R', source: 'gacha', desc: 'まぶしく光る一撃！' },
+  { id: 'g5', name: 'ぶんどきブーメラン', emoji: '📐', atk: 20, rar: 'R', source: 'gacha', desc: '角度バッチリの飛ぶ武器' },
+  { id: 'g6', name: 'リコーダーの杖', emoji: '🪈', atk: 24, rar: 'R', source: 'gacha', desc: 'きれいな音色で攻撃！' },
+  { id: 'g7', name: 'ほのおの赤ペン剣', emoji: '🔥', atk: 38, rar: 'SR', source: 'gacha', desc: '丸つけの炎が燃え上がる！' },
+  { id: 'g8', name: 'いなずま三角定規', emoji: '⚡', atk: 45, rar: 'SR', source: 'gacha', desc: '雷のスピードで切る！' },
+  { id: 'g9', name: 'ぎんが地球儀オーブ', emoji: '🌍', atk: 52, rar: 'SR', source: 'gacha', desc: '世界の知識をぶつける！' },
+  { id: 'g10', name: '聖剣エクスカリペン', emoji: '⚔️', atk: 75, rar: 'SSR', source: 'gacha', desc: '虹にかがやく伝説の聖剣！' },
+  { id: 'g11', name: '伝説のドラゴン筆', emoji: '🐉', atk: 95, rar: 'SSR', source: 'gacha', desc: '龍の力が宿る奇跡の筆！' },
+  { id: 'g12', name: '宇宙マスターロッド', emoji: '🌌', atk: 120, rar: 'SSR', source: 'gacha', desc: '最強クラスの虹SSR武器！' },
+  // Event weapon
+  { id: 'ev_xmas', name: 'ツリーブレード', emoji: '🎄', atk: 60, rar: 'SSR', source: 'event', desc: 'あいことば限定の聖なる剣！' }
 ];
+
+const LICENSE_FRAMES = [
+  { id: 'default', name: 'ロイヤルブルー', emoji: '🛡️', cost: 0, bg: ['#161B33', '#253162', '#101426'], border: '#FFD166', banner: '#FFD166', bannerInk: '#161B33' },
+  { id: 'flame', name: 'ほのおフレーム', emoji: '🔥', cost: 300, bg: ['#2D0A0A', '#7A1C1C', '#1C0707'], border: '#FF9F1C', banner: '#FF595E', bannerInk: '#FFFFFF' },
+  { id: 'ice', name: 'こおりフレーム', emoji: '❄️', cost: 300, bg: ['#082032', '#1B4965', '#061A29'], border: '#90E0EF', banner: '#4CC9F0', bannerInk: '#061A29' },
+  { id: 'star', name: 'ほしぞらフレーム', emoji: '🌌', cost: 500, bg: ['#10002B', '#3C096C', '#1B0638'], border: '#E0AAFF', banner: '#C77DFF', bannerInk: '#10002B' },
+  { id: 'sakura', name: 'さくらフレーム', emoji: '🌸', cost: 500, bg: ['#3B1224', '#7A284A', '#260B17'], border: '#FFB3C6', banner: '#FF8FAB', bannerInk: '#260B17' },
+  { id: 'gold', name: '伝説の黄金フレーム', emoji: '👑', cost: 1200, bg: ['#2B1F04', '#6E4E0B', '#1C1402'], border: '#FFE57F', banner: '#FFD166', bannerInk: '#1C1402' }
+];
+
+const WEEKDAY_FEVERS = [
+  { day: 0, label: '☀️ 日曜フィーバー：ぜんぶの EXP・G 1.2倍！', expMult: 1.2, goldMult: 1.2, mode: 'all' },
+  { day: 1, label: '🧮 月曜フィーバー：計算の塔 EXP 1.5倍！', expMult: 1.5, goldMult: 1.0, mode: 'tower' },
+  { day: 2, label: '📚 火曜フィーバー：国語・理社 EXP 1.5倍！', expMult: 1.5, goldMult: 1.0, mode: 'subject' },
+  { day: 3, label: '🍬 水曜フィーバー：駄菓子屋クエスト G 2倍！', expMult: 1.0, goldMult: 2.0, mode: 'dagashi' },
+  { day: 4, label: '🔥 木曜フィーバー：弱点リベンジ EXP 2倍！', expMult: 2.0, goldMult: 1.0, mode: 'weakness' },
+  { day: 5, label: '🎰 金曜フィーバー：ガチャレア率UP＆G 1.3倍！', expMult: 1.0, goldMult: 1.3, mode: 'all', gachaBoost: true },
+  { day: 6, label: '⚡ 土曜フィーバー：バトル EXP 1.3倍！', expMult: 1.3, goldMult: 1.0, mode: 'all' }
+];
+
+const SECRET_CODES = {
+  'まなびスタート': { gold: 300, tickets: 2, msg: 'ぼうけん応援！300G＋ガチャチケ2枚ゲット！' },
+  'がんばったね': { gold: 400, tickets: 1, msg: 'よくがんばったね！400G＋ガチャチケ1枚ゲット！' },
+  'かんじマスター': { gold: 500, exp: 150, msg: '漢字がんばった賞！500G＋150EXPゲット！' },
+  'けいさんめいじん': { gold: 500, tickets: 2, msg: '計算名人賞！500G＋ガチャチケ2枚ゲット！' },
+  'みんなでクリア': { gold: 600, tickets: 3, msg: 'クラス達成お祝い！600G＋ガチャチケ3枚ゲット！' },
+  'ラッキーデイ': { tickets: 3, msg: 'ラッキーデイ！ガチャチケ3枚ゲット！' },
+  'ふゆやすみ': { gold: 500, monsterId: 'm25', msg: '限定相棒「☃️ ゆきだるま王 [SSR]」＋500Gゲット！' },
+  'クリスマス': { gold: 300, weaponId: 'ev_xmas', msg: '限定武器「🎄 ツリーブレード」＋300Gゲット！' },
+  '3ねんせい': { gold: 300, frameId: 'sakura', msg: '限定「🌸 さくらフレーム」＋300Gゲット！' },
+  'でんせつ': { gold: 1000, tickets: 5, msg: '伝説ボーナス！1000G＋ガチャチケ5枚ゲット！' }
+};
 
 const MONSTERS_DEX = [
   { id: 'm01', name: 'スライムん', emoji: '🟢', rar: 'N' },
@@ -1120,11 +1288,17 @@ const MONSTERS_DEX = [
   { id: 'm21', name: '蒼きドラゴン', emoji: '🐉', rar: 'SSR' },
   { id: 'm22', name: 'ぎんがユニバース', emoji: '🌌', rar: 'SSR' },
   { id: 'm23', name: '黄金ライオン', emoji: '🦁', rar: 'SSR' },
-  { id: 'm24', name: '伝説の賢者王', emoji: '👑', rar: 'SSR' }
+  { id: 'm24', name: '伝説の賢者王', emoji: '👑', rar: 'SSR' },
+  { id: 'm25', name: 'ゆきだるま王', emoji: '☃️', rar: 'SSR', eventOnly: true }
 ];
 
 // ===== Save Data =====
 const SAVE_KEY = 'manabi_quest_v1';
+
+function todayKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
 
 function defaultData() {
   return {
@@ -1133,28 +1307,46 @@ function defaultData() {
     lv: 1,
     exp: 0,
     gold: 100,
+    tickets: 1,
     totalCorrect: 0,
     bestCombo: 0,
     bestTimeAttack: 0,
     clearedTower: [],   // ['t1', 't2', ...]
     clearedSubjects: [], // ['s1', ...]
     ownedEquips: [],
+    weaponLevels: {},   // { id: plusLevel }
     equippedId: null,
+    ownedFrames: ['default'],
+    activeFrame: 'default',
     ownedMonsters: ['m01'],
     favMonster: 'm01',
-    weaknesses: [] // { tag, qText, answer, rem?, choices?, isChoice }
+    weaknesses: [],
+    usedCodes: [],
+    streak: 1,
+    lastLoginDate: todayKey(),
+    daily: { date: todayKey(), correct: 0, clears: 0, challenges: 0, claimed: [] }
   };
 }
 
 function loadData() {
   try {
     const raw = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
-    if (raw && typeof raw === 'object') return { ...defaultData(), ...raw };
+    if (raw && typeof raw === 'object') {
+      const merged = { ...defaultData(), ...raw };
+      if (!merged.weaponLevels) merged.weaponLevels = {};
+      if (!merged.ownedFrames || merged.ownedFrames.length === 0) merged.ownedFrames = ['default'];
+      if (!merged.activeFrame) merged.activeFrame = 'default';
+      if (!merged.usedCodes) merged.usedCodes = [];
+      if (typeof merged.tickets !== 'number') merged.tickets = 1;
+      if (!merged.daily) merged.daily = { date: todayKey(), correct: 0, clears: 0, challenges: 0, claimed: [] };
+      return merged;
+    }
   } catch (e) {}
   return defaultData();
 }
 
 let user = loadData();
+
 function saveData() {
   localStorage.setItem(SAVE_KEY, JSON.stringify(user));
 }
@@ -1172,9 +1364,36 @@ function getDan() {
   return current;
 }
 
+function syncDailyAndStreak() {
+  const tk = todayKey();
+  if (user.lastLoginDate !== tk) {
+    const prev = new Date(user.lastLoginDate);
+    const now = new Date(tk);
+    const diffDays = Math.round((now - prev) / (1000 * 60 * 60 * 24));
+    user.streak = diffDays === 1 ? (user.streak || 1) + 1 : 1;
+    user.lastLoginDate = tk;
+  }
+  if (!user.daily || user.daily.date !== tk) {
+    user.daily = { date: tk, correct: 0, clears: 0, challenges: 0, claimed: [] };
+  }
+  saveData();
+}
+syncDailyAndStreak();
+
+function getTodayFever() {
+  return WEEKDAY_FEVERS[new Date().getDay()];
+}
+
+function getWeaponAtk(eq) {
+  if (!eq) return 0;
+  const plus = (user.weaponLevels && user.weaponLevels[eq.id]) || 0;
+  const perPlus = eq.rar === 'SSR' ? 8 : (eq.rar === 'SR' ? 5 : 3);
+  return eq.atk + plus * perPlus;
+}
+
 function getAtk() {
   const eq = EQUIPMENTS.find(e => e.id === user.equippedId);
-  return 10 + (user.lv - 1) * 3 + (eq ? eq.atk : 0);
+  return 10 + (user.lv - 1) * 3 + getWeaponAtk(eq);
 }
 
 function getManabiPower() {
@@ -1249,10 +1468,35 @@ function showScreen(id) {
 function renderHeader() {
   document.getElementById('hdrLv').textContent = user.lv;
   document.getElementById('hdrGold').textContent = user.gold.toLocaleString();
+  document.getElementById('hdrTickets').textContent = user.tickets || 0;
   document.getElementById('hdrDan').textContent = getDan().name;
 }
 
+const DAILY_MISSIONS = [
+  { id: 'm_correct', title: 'きょう10問せいかいしよう', target: 10, field: 'correct', rewardText: '150G ＋ 🎟️1枚', gold: 150, tickets: 1, exp: 0 },
+  { id: 'm_clear', title: 'ステージを1回クリアしよう', target: 1, field: 'clears', rewardText: '150G ＋ EXP+80', gold: 150, tickets: 0, exp: 80 },
+  { id: 'm_challenge', title: '60秒検定か弱点にいどもう', target: 1, field: 'challenges', rewardText: '200G ＋ 🎟️1枚', gold: 200, tickets: 1, exp: 0 }
+];
+
+function claimDailyMission(id) {
+  const m = DAILY_MISSIONS.find(x => x.id === id);
+  if (!m || user.daily.claimed.includes(id)) return;
+  if ((user.daily[m.field] || 0) < m.target) return;
+  user.daily.claimed.push(id);
+  user.tickets = (user.tickets || 0) + (m.tickets || 0);
+  const lvUp = gainRewards(m.exp || 0, m.gold || 0);
+  playFanfare();
+  renderHeader();
+  renderHome();
+  showToast(`🎁 ミッション達成！${m.rewardText} をゲット！${lvUp ? ' Lv UP!' : ''}`);
+}
+
 function renderHome() {
+  syncDailyAndStreak();
+  const fever = getTodayFever();
+  document.getElementById('feverDayText').textContent = fever.label;
+  document.getElementById('streakBadge').textContent = `🔥 連続 ${user.streak || 1}日目`;
+
   const dan = getDan();
   const need = expNeeded(user.lv);
   document.getElementById('heroAvatar').textContent = user.avatar;
@@ -1271,6 +1515,26 @@ function renderHome() {
   document.getElementById('homeSubProg').textContent = `${user.clearedSubjects.length} / ${SUBJECT_STAGES.length}`;
   document.getElementById('homeTaBest').textContent = `最高 ${user.bestTimeAttack}問`;
   document.getElementById('weakBtn').textContent = `🔥 弱点(${user.weaknesses.length})`;
+
+  // Daily Missions
+  document.getElementById('dailyMissionGrid').innerHTML = DAILY_MISSIONS.map(m => {
+    const val = Math.min(m.target, user.daily[m.field] || 0);
+    const done = val >= m.target;
+    const claimed = user.daily.claimed.includes(m.id);
+    return `
+      <div class="mission-card ${claimed ? 'claimed' : (done ? 'done' : '')}">
+        <div style="font-weight:900;font-size:0.86rem;">${m.title}</div>
+        <div style="font-size:0.78rem;color:var(--muted);">しんちょく：${val} / ${m.target} ／ 🎁 ${m.rewardText}</div>
+        ${claimed
+          ? `<button disabled style="padding:5px;font-size:0.78rem;">✅ うけとりずみ</button>`
+          : (done
+              ? `<button class="btn-gold" style="padding:5px;font-size:0.8rem;" onclick="claimDailyMission('${m.id}')">🎁 ほうしゅうをうけとる！</button>`
+              : `<button disabled style="padding:5px;font-size:0.78rem;">ちょうせん中…</button>`
+            )
+        }
+      </div>
+    `;
+  }).join('');
 }
 
 function selectTowerArea(areaId) {
@@ -1348,16 +1612,49 @@ function renderSubjects() {
 
 function renderShop() {
   document.getElementById('shopGold').textContent = user.gold.toLocaleString();
-  document.getElementById('equipShopGrid').innerHTML = EQUIPMENTS.map(eq => {
+  document.getElementById('shopTickets').textContent = user.tickets || 0;
+  document.getElementById('ticketPullBtn').disabled = (user.tickets || 0) < 1;
+
+  // License Frames Shop
+  document.getElementById('frameShopGrid').innerHTML = LICENSE_FRAMES.map(fr => {
+    const owned = user.ownedFrames.includes(fr.id);
+    const active = user.activeFrame === fr.id;
+    const canBuy = !owned && user.gold >= fr.cost;
+    return `
+      <div class="item-card ${owned ? 'owned' : ''} ${active ? 'equipped' : ''}">
+        <div>
+          <div style="font-size:1.9rem;">${fr.emoji}</div>
+          <div style="font-weight:900;margin-top:4px;">${fr.name}</div>
+          <div style="font-size:0.78rem;color:var(--muted);">免許証カードの背景デザイン</div>
+        </div>
+        ${active
+          ? `<button disabled style="background:var(--gold);color:#161B33;">✨ つかい中</button>`
+          : (owned
+              ? `<button class="btn-green" onclick="selectFrame('${fr.id}')">この枠にする</button>`
+              : `<button class="${canBuy ? 'btn-gold' : ''}" ${canBuy ? '' : 'disabled'} onclick="buyFrame('${fr.id}')">💰 ${fr.cost}Gで買う</button>`
+            )
+        }
+      </div>
+    `;
+  }).join('');
+
+  // Equipments (Shop items + owned Gacha/Event items)
+  const visibleEquips = EQUIPMENTS.filter(eq => eq.source === 'shop' || user.ownedEquips.includes(eq.id));
+  document.getElementById('equipShopGrid').innerHTML = visibleEquips.map(eq => {
     const owned = user.ownedEquips.includes(eq.id);
     const equipped = user.equippedId === eq.id;
-    const canBuy = !owned && user.gold >= eq.cost;
+    const plus = (user.weaponLevels && user.weaponLevels[eq.id]) || 0;
+    const atkVal = getWeaponAtk(eq);
+    const canBuy = !owned && eq.source === 'shop' && user.gold >= eq.cost;
     return `
       <div class="item-card ${owned ? 'owned' : ''} ${equipped ? 'equipped' : ''}">
         <div>
-          <div style="font-size:2rem;">${eq.emoji}</div>
-          <div style="font-weight:900;margin-top:4px;">${eq.name}</div>
-          <div style="font-size:0.8rem;color:var(--muted);">${eq.desc}</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:2rem;">${eq.emoji}</span>
+            <span class="rarity-tag rar-${eq.rar || 'N'}">${eq.rar || 'N'}</span>
+          </div>
+          <div style="font-weight:900;margin-top:4px;">${eq.name}${plus > 0 ? ` <span style="color:var(--gold);">+${plus}</span>` : ''}</div>
+          <div style="font-size:0.8rem;color:var(--muted);">${eq.desc}（⚔️+${atkVal}）</div>
         </div>
         ${equipped
           ? `<button disabled style="background:var(--gold);color:#161B33;">✨ そうび中</button>`
@@ -1369,6 +1666,124 @@ function renderShop() {
       </div>
     `;
   }).join('');
+}
+
+function buyFrame(id) {
+  const fr = LICENSE_FRAMES.find(f => f.id === id);
+  if (!fr || user.ownedFrames.includes(id) || user.gold < fr.cost) return;
+  user.gold -= fr.cost;
+  user.ownedFrames.push(id);
+  user.activeFrame = id;
+  saveData();
+  playFanfare();
+  renderHeader();
+  renderShop();
+  showToast(`🎨「${fr.name}」を買ってセットしたよ！免許証を見てみよう！`);
+}
+
+function selectFrame(id) {
+  if (!user.ownedFrames.includes(id)) return;
+  user.activeFrame = id;
+  saveData();
+  playTone(720, 0.08);
+  renderShop();
+  if (document.getElementById('licenseModal').classList.contains('open')) {
+    openLicenseModal();
+  }
+}
+
+function pullWeaponGacha(count, useTicket) {
+  if (useTicket) {
+    if ((user.tickets || 0) < 1) { showToast('🎟️ ガチャチケットがないよ！デイリーミッションで集めよう！'); return; }
+    user.tickets -= 1;
+  } else {
+    const cost = count === 5 ? 900 : 200;
+    if (user.gold < cost) { showToast(`💰 ゴールドがたりないよ！（${cost}Gひつよう）`); return; }
+    user.gold -= cost;
+  }
+
+  const fever = getTodayFever();
+  const boost = fever.gachaBoost ? 0.06 : 0;
+  const gachaPool = EQUIPMENTS.filter(e => e.source === 'gacha');
+  const results = [];
+
+  for (let i = 0; i < count; i++) {
+    const r = Math.random();
+    let rar = 'N';
+    if (r > 0.90 - boost) rar = 'SSR';
+    else if (r > 0.70 - boost) rar = 'SR';
+    else if (r > 0.38) rar = 'R';
+
+    const cand = gachaPool.filter(e => e.rar === rar);
+    const picked = cand[Math.floor(Math.random() * cand.length)];
+    const isNew = !user.ownedEquips.includes(picked.id);
+    if (isNew) {
+      user.ownedEquips.push(picked.id);
+      user.weaponLevels[picked.id] = 0;
+    } else {
+      user.weaponLevels[picked.id] = (user.weaponLevels[picked.id] || 0) + 1;
+    }
+    results.push({ eq: picked, isNew, plus: user.weaponLevels[picked.id] });
+  }
+
+  saveData();
+  playFanfare();
+  renderHeader();
+  renderShop();
+
+  document.getElementById('gachaModalTitle').textContent = count === 5 ? '🌟 伝説の武器 5連ガチャ結果！' : '🎰 伝説の武器ガチャ結果！';
+  document.getElementById('gachaResultGrid').innerHTML = results.map(res => `
+    <div class="gacha-card rar-${res.eq.rar}">
+      <div><span class="rarity-tag rar-${res.eq.rar}">${res.eq.rar}</span></div>
+      <div style="font-size:2.4rem;margin:6px 0;">${res.eq.emoji}</div>
+      <div style="font-weight:900;font-size:0.84rem;">${res.eq.name}</div>
+      <div style="font-size:0.78rem;color:var(--gold);font-weight:900;margin-top:4px;">
+        ${res.isNew ? '✨ NEW!' : `🔥 限界突破 +${res.plus}!`}
+      </div>
+      <div style="font-size:0.74rem;color:var(--muted);">⚔️ +${getWeaponAtk(res.eq)}</div>
+    </div>
+  `).join('');
+  document.getElementById('gachaModal').classList.add('open');
+}
+
+function openCodeModal() {
+  document.getElementById('secretCodeInput').value = '';
+  document.getElementById('codeModal').classList.add('open');
+}
+
+function redeemSecretCode() {
+  const raw = document.getElementById('secretCodeInput').value.trim();
+  if (!raw) return;
+  const reward = SECRET_CODES[raw];
+  if (!reward) {
+    playFail();
+    showToast('❌ そのあいことばは ちがうみたい…（ひらがな・カタカナを確認してね）');
+    return;
+  }
+  if (user.usedCodes.includes(raw)) {
+    playFail();
+    showToast('⚠️ このあいことばは もうつかったよ！');
+    return;
+  }
+  user.usedCodes.push(raw);
+  if (reward.tickets) user.tickets = (user.tickets || 0) + reward.tickets;
+  if (reward.monsterId && !user.ownedMonsters.includes(reward.monsterId)) {
+    user.ownedMonsters.push(reward.monsterId);
+  }
+  if (reward.weaponId && !user.ownedEquips.includes(reward.weaponId)) {
+    user.ownedEquips.push(reward.weaponId);
+    user.weaponLevels[reward.weaponId] = 0;
+  }
+  if (reward.frameId && !user.ownedFrames.includes(reward.frameId)) {
+    user.ownedFrames.push(reward.frameId);
+    user.activeFrame = reward.frameId;
+  }
+  gainRewards(reward.exp || 0, reward.gold || 0);
+  playFanfare();
+  closeModal('codeModal');
+  renderHeader();
+  renderHome();
+  showToast(`🎉 ${reward.msg}`);
 }
 
 function buyEquip(id) {
@@ -1405,7 +1820,7 @@ function hatchEgg() {
   else if (r > 0.74) rar = 'SR';
   else if (r > 0.42) rar = 'R';
 
-  const pool = MONSTERS_DEX.filter(m => m.rar === rar);
+  const pool = MONSTERS_DEX.filter(m => m.rar === rar && !m.eventOnly);
   const picked = pool[Math.floor(Math.random() * pool.length)];
   const isNew = !user.ownedMonsters.includes(picked.id);
 
@@ -1953,11 +2368,15 @@ function handleCorrect() {
   battle.combo++;
   battle.correctCount++;
   user.totalCorrect++;
+  user.daily.correct = (user.daily.correct || 0) + 1;
   if (battle.combo > user.bestCombo) user.bestCombo = battle.combo;
 
   const mult = battle.mode === 'weakness' ? 1.5 : 1;
-  const expAdd = Math.round((12 + battle.combo * 2) * mult);
-  const goldAdd = Math.round((10 + battle.combo * 2) * mult);
+  const fever = getTodayFever();
+  const fExp = (fever.mode === 'all' || fever.mode === battle.mode) ? fever.expMult : 1;
+  const fGold = (fever.mode === 'all' || fever.mode === battle.mode) ? fever.goldMult : 1;
+  const expAdd = Math.round((12 + battle.combo * 2) * mult * fExp);
+  const goldAdd = Math.round((10 + battle.combo * 2) * mult * fGold);
   battle.expEarned += expAdd;
   battle.goldEarned += goldAdd;
 
@@ -2025,8 +2444,15 @@ function finishBattle(won) {
 
   if (won) {
     playFanfare();
-    bonusExp = battle.baseExp;
-    bonusGold = battle.baseGold;
+    const fever = getTodayFever();
+    const fExp = (fever.mode === 'all' || fever.mode === battle.mode) ? fever.expMult : 1;
+    const fGold = (fever.mode === 'all' || fever.mode === battle.mode) ? fever.goldMult : 1;
+    bonusExp = Math.round(battle.baseExp * fExp);
+    bonusGold = Math.round(battle.baseGold * fGold);
+    user.daily.clears = (user.daily.clears || 0) + 1;
+    if (battle.mode === 'timeattack' || battle.mode === 'weakness') {
+      user.daily.challenges = (user.daily.challenges || 0) + 1;
+    }
 
     if (battle.mode === 'tower' && battle.stageObj) {
       if (!user.clearedTower.includes(battle.stageObj.id)) {
@@ -2133,6 +2559,10 @@ function resetAllData() {
 
 // ===== License Card PNG (for LoiLoNote Competition) =====
 function openLicenseModal() {
+  document.getElementById('licenseFrameChips').innerHTML = LICENSE_FRAMES
+    .filter(f => user.ownedFrames.includes(f.id))
+    .map(f => `<button style="font-size:0.78rem;padding:4px 9px;${user.activeFrame === f.id ? 'border-color:var(--gold);background:var(--gold);color:#161B33;' : ''}" onclick="selectFrame('${f.id}')">${f.emoji} ${f.name}</button>`)
+    .join('');
   const url = renderLicenseCanvas();
   document.getElementById('licensePreviewImg').src = url;
   document.getElementById('licenseModal').classList.add('open');
@@ -2145,31 +2575,33 @@ function renderLicenseCanvas() {
   const dan = getDan();
   const fav = MONSTERS_DEX.find(m => m.id === user.favMonster) || MONSTERS_DEX[0];
   const eq = EQUIPMENTS.find(e => e.id === user.equippedId);
+  const eqPlus = eq ? ((user.weaponLevels && user.weaponLevels[eq.id]) || 0) : 0;
+  const frame = LICENSE_FRAMES.find(f => f.id === user.activeFrame) || LICENSE_FRAMES[0];
 
-  // Dark RPG card gradient
+  // RPG card gradient by selected frame
   const grad = ctx.createLinearGradient(0, 0, W, H);
-  grad.addColorStop(0, '#161B33');
-  grad.addColorStop(0.5, '#253162');
-  grad.addColorStop(1, '#101426');
+  grad.addColorStop(0, frame.bg[0]);
+  grad.addColorStop(0.5, frame.bg[1]);
+  grad.addColorStop(1, frame.bg[2]);
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, W, H);
 
-  // Gold double frame
-  ctx.strokeStyle = '#FFD166';
+  // Double frame
+  ctx.strokeStyle = frame.border;
   ctx.lineWidth = 14;
-  roundRect(ctx, 24, 24, W - 48, H - 48, 30, false, true);
-  ctx.strokeStyle = 'rgba(255,209,102,0.4)';
+  roundRect(ctx, 24, 24, W - 48, H - 48, 30, false, true, 14, frame.border);
+  ctx.strokeStyle = 'rgba(255,255,255,0.28)';
   ctx.lineWidth = 4;
-  roundRect(ctx, 42, 42, W - 84, H - 84, 22, false, true);
+  roundRect(ctx, 42, 42, W - 84, H - 84, 22, false, true, 4, 'rgba(255,255,255,0.28)');
 
   // Header Banner
-  ctx.fillStyle = '#FFD166';
+  ctx.fillStyle = frame.banner;
   roundRect(ctx, 64, 62, W - 128, 92, 18, true, false);
-  ctx.fillStyle = '#161B33';
+  ctx.fillStyle = frame.bannerInk;
   ctx.font = '900 44px "Hiragino Maru Gothic ProN", sans-serif';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  ctx.fillText('⚔️ まなびクエスト 冒険者ライセンス', 96, 108);
+  ctx.fillText(`${frame.emoji} まなびクエスト 冒険者ライセンス`, 96, 108);
 
   const today = new Date();
   ctx.font = 'bold 28px "Hiragino Maru Gothic ProN", sans-serif';
@@ -2207,7 +2639,7 @@ function renderLicenseCanvas() {
   ctx.fillStyle = '#A9B4D0';
   ctx.font = 'bold 24px "Hiragino Maru Gothic ProN", sans-serif';
   ctx.fillText(`相棒：${fav.emoji} ${fav.name} [${fav.rar}]`, 274, 548);
-  ctx.fillText(`そうび：${eq ? `${eq.emoji} ${eq.name}` : 'なし'}`, 274, 588);
+  ctx.fillText(`そうび：${eq ? `${eq.emoji} ${eq.name}${eqPlus > 0 ? `+${eqPlus}` : ''}` : 'なし'}`, 274, 588);
 
   // Right Stats Box
   ctx.fillStyle = 'rgba(16, 20, 38, 0.72)';
